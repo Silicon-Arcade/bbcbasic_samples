@@ -1,0 +1,133 @@
+10 REM BBC Micro Expansion Set
+20 REM Book 2 cover, redrawn in Mode 7
+30 REM Writes screen memory at &7C00 directly
+40 MODE 7
+50 VDU 23,1,0;0;0;0;
+60 S%=&7C00
+70 R$=CHR$129:Y$=CHR$131:W$=CHR$135
+80 FL$=CHR$136:DH$=CHR$141
+90 NB$=CHR$157:BB$=CHR$156:SEP$=CHR$154
+100 GR$=CHR$145:GY$=CHR$147:GM$=CHR$149
+110 GC$=CHR$150:GW$=CHR$151
+120 REM The Mode 2 listing from the cover
+130 PROCput(0,0,W$+"10 MODE 2")
+140 PROCput(0,1,W$+"20 REPEAT")
+150 PROCput(0,2,W$+"30   GCOL 0,RND(7)")
+160 PROCput(0,3,W$+"40   PLOT 85,RND(1280),RND(1024)")
+170 PROCput(0,4,W$+"50 UNTIL FALSE")
+180 REM The SET &02 badge: code 157 turns the
+190 REM current color into the background,
+200 REM code 156 turns it back to black
+210 PROCput(31,0,R$+NB$+Y$+" SET "+BB$)
+220 PROCput(31,1,R$+NB$+W$+" &02 "+BB$)
+230 PROCput(31,2,R$+NB$+"     "+BB$)
+240 REM BBC MICRO in separated red graphics
+250 PROCdraw(2,6,GR$+SEP$,2000)
+260 PROCput(0,11,DH$+"EXPANSION SET")
+270 PROCput(0,12,DH$+"EXPANSION SET")
+280 PROCput(0,13,R$+"A BBC MICRO COMPATIBLE MACHINE")
+290 PROCput(0,14,R$+"ON YOUR 6502 CORE")
+300 REM The game scene: every sprite needs
+310 REM a color code in the cell to its left
+320 FOR I%=0 TO 2:PROCdraw(2+6*I%,15,GC$,3000):NEXT
+330 PROCdraw(2,17,GY$,3100):PROCdraw(8,17,GY$,3100)
+340 PROCdraw(14,17,GW$,3200):PROCdraw(20,17,GY$,3100)
+350 PROCdraw(25,15,GM$,3500):PROCdraw(26,16,GM$,3520)
+360 PROCdraw(26,17,GM$,3540):PROCdraw(27,18,GM$,3560)
+370 PROCdraw(26,19,GM$,3000)
+380 PROCdraw(15,19,GW$,3400):PROCdraw(14,20,GW$,3300)
+390 PROCdraw(34,15,GR$,3600):PROCdraw(33,16,GW$,3620)
+400 PROCdraw(31,17,GR$,3700):PROCdraw(31,20,GR$,3700)
+410 PROCdraw(37,18,GC$,3800):PROCdraw(31,18,GY$,3900)
+420 PROCdraw(34,19,GW$,3950)
+430 REM Tagline and credit
+440 PROCput(0,21,W$+"Now build the computer in Rust - video,")
+450 PROCput(0,22,W$+"sound, keyboard and disc - so all your")
+460 PROCput(0,23,W$+"favourite eighties programs run.")
+465 PROCput(0,24,W$+"J A S O N  H O G G")
+467 PROCput(22,24,R$+FL$+"PLAYER TWO READY")
+470 A$=GET$
+480 MODE 7
+490 END
+1000 REM Poke a string into screen memory.
+1010 REM Mode 7 shows byte &23 as a pound
+1020 REM sign and &5F as a hash, so swap
+1030 DEF PROCput(X%,Y%,A$)
+1040 LOCAL I%,C%
+1050 FOR I%=1 TO LEN(A$)
+1060 C%=ASC(MID$(A$,I%,1))
+1070 IF C%=35 THEN C%=95
+1080 S%?(Y%*40+X%+I%-1)=C%
+1090 NEXT
+1100 ENDPROC
+1110 REM Draw pixel art from DATA at line L%.
+1120 REM Each character cell is 2x3 pixels;
+1130 REM P$ holds the control codes that go
+1140 REM in the cells just left of column X%
+1150 DEF PROCdraw(X%,Y%,P$,L%)
+1160 LOCAL W%,H%,R%,J%,T$,M$,B$
+1170 RESTORE L%:READ W%,H%
+1180 FOR R%=0 TO H%-1
+1190 READ T$,M$,B$
+1200 PROCput(X%-LEN(P$),Y%+R%,P$)
+1210 FOR J%=0 TO W%-1
+1220 S%?((Y%+R%)*40+X%+J%)=FNsextel(J%*2+1)
+1230 NEXT:NEXT
+1240 ENDPROC
+1250 REM Graphics byte: 160 plus a bit for each
+1260 REM lit pixel (1,2 / 4,8 / 16,64)
+1270 DEF FNsextel(K%)=160+FNp(T$,K%)+2*FNp(T$,K%+1)+4*FNp(M$,K%)+8*FNp(M$,K%+1)+16*FNp(B$,K%)+64*FNp(B$,K%+1)
+1280 DEF FNp(A$,K%)=-(MID$(A$,K%,1)="#")
+1990 REM Width in cells, height in rows, then pixels
+2000 DATA 38,5
+2010 DATA ...######...######...#######......#######..##..#######..######...#######....
+2020 DATA ...######...######...#######......#######..##..#######..#######..#######....
+2030 DATA ...######...######...#######......#######..##..#######..#######..#######....
+2040 DATA ...##...##..##...##..##...........##.#.##..##..##.......##...##..##...##....
+2050 DATA ...##...##..##...##..##...........##.#.##..##..##.......##...##..##...##....
+2060 DATA ...##...##..##...##..##...........##.#.##..##..##.......##...##..##...##....
+2070 DATA ...######...######...##...........##.#.##..##..##.......######...##...##....
+2080 DATA ...#######..#######..##...........##.#.##..##..##.......######...##...##....
+2090 DATA ...#######..#######..##...........##.#.##..##..##.......#######..##...##....
+2100 DATA ...##...##..##...##..##...........##...##..##..##.......##..##...##...##....
+2110 DATA ...##...##..##...##..##...........##...##..##..##.......##..##...##...##....
+2120 DATA ...##...##..##...##..##...........##...##..##..##.......##..###..##...##....
+2130 DATA ...#######..#######..#######......##...##..##..#######..##...##..#######....
+2140 DATA ...#######..#######..#######......##...##..##..#######..##...##..#######....
+2150 DATA ...######...######...#######......##...##..##..#######..##...##..#######....
+2990 REM Sprites: width in cells, height in rows
+3000 DATA 4,2
+3010 DATA ##....##,..#..#..,.######.
+3020 DATA ##.##.##,..#..#..,.#....#.
+3100 DATA 4,2
+3110 DATA ...##...,.######.,##.##.##
+3120 DATA ########,.#.##.#.,#......#
+3200 DATA 4,2
+3210 DATA #...#...,.#.#....,..#.....
+3220 DATA .#.#....,#...#.#.,......#.
+3300 DATA 4,1
+3310 DATA ...##...,.######.,########
+3400 DATA 1,1
+3410 DATA .#,..,.#
+3500 DATA 1,1
+3510 DATA #.,..,..
+3520 DATA 1,1
+3530 DATA ..,..,.#
+3540 DATA 1,1
+3550 DATA ..,#.,..
+3560 DATA 1,1
+3570 DATA ..,..,.#
+3600 DATA 1,1
+3610 DATA ##,#.,#.
+3620 DATA 3,1
+3630 DATA ..##..,######,.#..#.
+3700 DATA 8,1
+3710 DATA ################,................,................
+3800 DATA 2,2
+3810 DATA #..#,####,#..#
+3820 DATA #..#,####,#..#
+3900 DATA 2,2
+3910 DATA ....,.##.,####
+3920 DATA #..#,####,.##.
+3950 DATA 2,1
+3960 DATA ....,#.#.,....

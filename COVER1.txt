@@ -1,0 +1,89 @@
+10 REM The 6502 Construction Set
+20 REM Book 1 cover, redrawn in Mode 7
+30 REM Writes screen memory at &7C00 directly
+40 MODE 7
+50 VDU 23,1,0;0;0;0;
+60 S%=&7C00
+70 R$=CHR$129:Y$=CHR$131:W$=CHR$135
+80 FL$=CHR$136:DH$=CHR$141
+90 GY$=CHR$147:GR$=CHR$145:SEP$=CHR$154
+100 REM Hex dump of the hello-world program
+110 PROCput(0,0,R$+"0200 A2 00 BD 10 02 F0 06 8D  ........")
+120 PROCput(0,1,R$+"0208 01 F0 E8 D0 F5 4C 0D 02  .....L..")
+130 PROCput(0,2,R$+"0210 48 65 6C 6C 6F 2C 20 77 "+Y$+"Hello, w")
+140 PROCput(0,3,R$+"0218 6F 72 6C 64 21 0A 00    "+Y$+"orld!..")
+150 REM The big 6502 in separated graphics:
+160 REM the gaps between blocks mimic the
+170 REM scan lines on the printed cover
+180 PROCdraw(2,5,GY$+SEP$,2000)
+190 REM Double height: same text on two rows
+200 PROCput(0,13,DH$+"CONSTRUCTION SET")
+210 PROCput(0,14,DH$+"CONSTRUCTION SET")
+220 REM The same program, disassembled
+230 PROCput(0,15,R$+"0200 LDX #$00      020A INX")
+240 PROCput(0,16,R$+"0202 LDA $0210,X   020B BNE $0202")
+250 PROCput(0,17,R$+"0205 BEQ $020D     020D JMP $020D")
+260 PROCput(0,18,R$+"0207 STA $F001")
+270 REM A rule of separated blocks, one pixel high
+280 PROCput(0,19,GR$+SEP$+STRING$(37,CHR$240))
+290 PROCput(0,20,W$+"Write the machine that ran the eighties")
+300 PROCput(0,21,W$+"- a systems-programming apprenticeship")
+310 PROCput(0,22,W$+"in Rust.")
+320 PROCput(0,23,W$+"J A S O N  H O G G")
+330 PROCput(22,23,Y$+FL$+"PLAYER ONE READY")
+340 PROCput(0,24,Y$+"Foreword by Peter Jennings (Microchess)")
+350 A$=GET$
+360 MODE 7
+370 END
+1000 REM Poke a string into screen memory.
+1010 REM Mode 7 shows byte &23 as a pound
+1020 REM sign and &5F as a hash, so swap
+1030 DEF PROCput(X%,Y%,A$)
+1040 LOCAL I%,C%
+1050 FOR I%=1 TO LEN(A$)
+1060 C%=ASC(MID$(A$,I%,1))
+1070 IF C%=35 THEN C%=95
+1080 S%?(Y%*40+X%+I%-1)=C%
+1090 NEXT
+1100 ENDPROC
+1110 REM Draw pixel art from DATA at line L%.
+1120 REM Each character cell is 2x3 pixels;
+1130 REM P$ holds the control codes that go
+1140 REM in the cells just left of column X%
+1150 DEF PROCdraw(X%,Y%,P$,L%)
+1160 LOCAL W%,H%,R%,J%,T$,M$,B$
+1170 RESTORE L%:READ W%,H%
+1180 FOR R%=0 TO H%-1
+1190 READ T$,M$,B$
+1200 PROCput(X%-LEN(P$),Y%+R%,P$)
+1210 FOR J%=0 TO W%-1
+1220 S%?((Y%+R%)*40+X%+J%)=FNsextel(J%*2+1)
+1230 NEXT:NEXT
+1240 ENDPROC
+1250 REM Graphics byte: 160 plus a bit for each
+1260 REM lit pixel (1,2 / 4,8 / 16,64)
+1270 DEF FNsextel(K%)=160+FNp(T$,K%)+2*FNp(T$,K%+1)+4*FNp(M$,K%)+8*FNp(M$,K%+1)+16*FNp(B$,K%)+64*FNp(B$,K%+1)
+1280 DEF FNp(A$,K%)=-(MID$(A$,K%,1)="#")
+1990 REM Width in cells, height in rows, then pixels
+2000 DATA 38,7
+2010 DATA ..###########.......################......############......###############.
+2020 DATA .############.......################....################....################
+2030 DATA #############.......################....################....################
+2040 DATA #############.......################....################....################
+2050 DATA #####...............#####...............#####......#####...............#####
+2060 DATA #####...............#####...............#####......#####...............#####
+2070 DATA #####...............#####...............#####......#####...............#####
+2080 DATA #####...............#####...............#####......#####...............#####
+2090 DATA #####...............#####...............#####......#####...............#####
+2100 DATA ################....###############.....#####......#####...........#########
+2110 DATA ################....################....#####......#####...........########.
+2120 DATA ################....################....#####......#####.......############.
+2130 DATA ################....################....#####......#####.......########.....
+2140 DATA #####......#####...............#####....#####......#####....###########.....
+2150 DATA #####......#####...............#####....#####......#####....#######.........
+2160 DATA #####......#####...............#####....#####......#####....#######.........
+2170 DATA #####......#####...............#####....#####......#####....#######.........
+2180 DATA ################.....###############....################....################
+2190 DATA ################.....###############....################....################
+2200 DATA ################.....###############....################....################
+2210 DATA ################.....###############......############......################
